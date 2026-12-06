@@ -756,9 +756,15 @@ async def test_health_route_remains_open_when_api_key_is_configured(
     source_dir = tmp_path / "sources"
     source_dir.mkdir()
 
-    transport = httpx.ASGITransport(app=create_app(source_config_dir=source_dir))
-    async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
-        response = await client.get("/health")
+    app = create_app(source_config_dir=source_dir)
+    transport = httpx.ASGITransport(app=app)
+    async with app.router.lifespan_context(app):
+        async with httpx.AsyncClient(transport=transport, base_url="http://test") as client:
+            response = await client.get("/health")
+            data_response = await client.get("/v1/sources")
+
+    assert data_response.status_code == 401
+    assert data_response.json()["error"]["code"] == "unauthorized"
 
     assert response.status_code == 200
     assert response.json() == {

@@ -9,7 +9,8 @@ description = "A read-only aggregator for configured data sources."
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
-  "fastapi>=0.115,<1.0",
+  # Earlier FastAPI telemetry breaks request handling with OpenTelemetry API 1.46.
+  "fastapi>=0.165.2,<1.0",
   "google-api-python-client>=2.0,<3.0",
   "google-auth>=2.0,<3.0",
   "pydantic>=2.7,<3.0",
